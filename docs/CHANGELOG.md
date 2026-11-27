@@ -26,6 +26,8 @@
 
 ### Fixes and Maintenance
 
+- Fetch the pinned zlib archive from its official GitHub release and report download and
+  checksum failures with the dependency name and URL.
 - Keep the startup example with the other bundled sources and the corpus manifest with test fixtures.
 - Use GitHub's runner temp directory for Pages preparation and log where the Perl/Wasm build fails.
 - Read Perl license notices from the current build so a partial native cache can be reused.

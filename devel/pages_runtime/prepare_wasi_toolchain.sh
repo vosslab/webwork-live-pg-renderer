@@ -1,5 +1,4 @@
 # shellcheck shell=bash
-
 case "$(uname -s)-$(uname -m)" in
 	Darwin-arm64)
 		platform=arm64-macos
@@ -20,8 +19,6 @@ esac
 for command in clang clang++ cmake curl make node patch perl python3 shasum tar; do
 	command -v "$command" >/dev/null || { echo "Missing build command $command." >&2; exit 1; }
 done
-
-# Resolve the host compilers before adding SDK paths.
 export PG_HOST_CLANG PG_HOST_CLANGXX
 PG_HOST_CLANG=$(command -v clang)
 PG_HOST_CLANGXX=$(command -v clang++)
@@ -30,12 +27,16 @@ download() {
 	local file="$cache/$1" sha=$2 url=$3 pending
 	if [[ ! -f "$file" ]] || ! printf '%s  %s\n' "$sha" "$file" | shasum -a 256 -cs -; then
 		pending=$(mktemp "$cache/.download.XXXXXX")
-		if ! curl --retry 3 --proto '=https' --proto-redir '=https' -fsSLo "$pending" "$url" ||
-			! printf '%s  %s\n' "$sha" "$pending" | shasum -a 256 -cs -; then
-			rm -f "$pending"
-			return 1
+		if ! curl --retry 3 --proto '=https' --proto-redir '=https' -fsSLo "$pending" "$url"; then
+			printf 'Download failed for %s from %s.\n' "$1" "$url" >&2
+		elif ! printf '%s  %s\n' "$sha" "$pending" | shasum -a 256 -cs -; then
+			printf 'SHA-256 verification failed for %s from %s (expected %s).\n' "$1" "$url" "$sha" >&2
+		else
+			mv "$pending" "$file"
+			return
 		fi
-		mv "$pending" "$file"
+		rm -f "$pending"
+		return 1
 	fi
 }
 
@@ -74,7 +75,7 @@ download "$zeroperl_archive" 25d980a2f48ed735dc99372937aff69804503b0705584b19295
 download "$perl_archive" e093ef184d7f9a1b9797e2465296f55510adb6dab8842b0c3ed53329663096dc \
 	"https://www.cpan.org/src/5.0/$perl_archive"
 download "$zlib_archive" 9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23 \
-	"https://zlib.net/fossils/$zlib_archive"
+	"https://github.com/madler/zlib/releases/download/v1.3.1/$zlib_archive"
 download "$bzip2_archive" ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269 \
 	"https://sourceware.org/pub/bzip2/$bzip2_archive"
 

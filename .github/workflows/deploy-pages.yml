@@ -43,6 +43,8 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci --no-audit
+      # Preparation scratch uses runner.temp. Bundle staging stays beside dist/
+      # so the final rename stays on one filesystem.
       - run: npm run prepare:pages
         env:
           TMPDIR: ${{ runner.temp }}
