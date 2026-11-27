@@ -1,0 +1,15 @@
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGgraphmacros.pl', 'draggableProof.pl', 'PGcourse.pl');
+$graph = init_graph(-2,-2,2,2);
+add_functions($graph, 'x for x in [-2,2] using color:blue');
+$proof = DraggableProof(['Option 1', 'Option 2', 'Option 3'], [], SourceLabel => 'Options', TargetLabel => 'Rank');
+$ordering_html = $proof->Print;
+BEGIN_PGML
+Review the line and arrange the options.
+
+[@ image(insertGraph($graph), width => 180, height => 180, alt => 'Generated plot') @]*
+
+[$ordering_html]*
+END_PGML
+ANS($proof->cmp);
+ENDDOCUMENT();

@@ -102,6 +102,43 @@ After changing the source or settings, render again to capture the new version.
 For headless rendering and machine-readable lint diagnostics, see
 [HOW_TO_LINT.md](HOW_TO_LINT.md).
 
+## Measure renderer performance
+
+Install the Playwright Chromium browser with `npm run setup:playwright`. Prepare the
+default PG profile as described above and make the biology-problems checkout available
+as for the corpus checks below. Run the benchmark on an otherwise idle machine.
+
+```bash
+PG_PERFORMANCE=1 ./run_playwright_tests.sh --build performance.spec.ts
+```
+
+The benchmark checks 14 cases at seed 1234. Each routine case runs in five fresh
+Chromium sessions with two repeat renders per session. The 12 corpus cases run in
+fixed order in three fresh sessions with one repeat per case. Each session loads
+`dist/` over loopback and switches offline after **Ready**.
+
+- **Startup** records navigation to **Ready** and first contentful paint separately.
+- **Feedback** records the time from the **Render** click to the first paint
+  opportunity with progress visible or the new preview available.
+- **Preview** records the paint opportunity after the new iframe replaces the
+  previous preview. **Content** also waits for the fixture's required controls,
+  drawings, or initialized widget.
+
+The paint opportunities are laboratory timing proxies. The JSON report includes
+raw samples, medians, slowest runs, source revisions and fixture hashes, and
+browser and host details. Save `test-results/render-performance.json` before
+starting another Playwright command. Compare the matching first and repeat groups
+on the same machine with the same profile, fixture revisions, Chromium version,
+and launch settings.
+
+Review feedback over 100 ms, routine previews over 1 second, and content waits of
+10 seconds or more. Repeat a slow run under the same conditions. If it recurs,
+use the feedback, preview, and content measurements to locate the wait and check
+what progress or recovery the editor offers. The command fails when a required
+preview or interaction breaks. Timing advisories appear in the report.
+[MDN performance timings](https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_long_is_too_long)
+and [Nielsen Norman Group response times](https://www.nngroup.com/articles/response-times-3-important-limits/).
+
 ## Run the corpus checks
 
 Install Chromium with `npx playwright install chromium` before the first browser test.

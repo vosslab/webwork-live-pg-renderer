@@ -1,6 +1,6 @@
 # Plan: Measure renderer performance
 
-> **On hold.** Paused for the GitHub Pages build repair.
+> **Implemented and verified on November 27, 2026.**
 
 ## Goal and context
 
@@ -90,5 +90,33 @@ procedure. [MDN performance timings](https://developer.mozilla.org/en-US/docs/We
 | --- | --- | --- | --- |
 | 1 | Capture repeatable timings | Reuse current **Ready**, preview, and widget checks. Add test-only timing and write a JSON report under the ignored test output. Verify each sample corresponds to the expected new preview and each required asset or widget initializes offline. | One command produces timings and detects incomplete previews. |
 | 2 | Establish the baseline | Run twice on one reference machine. Confirm that a deliberately delayed render increases completion time while feedback can remain prompt. Record a separate hosted startup spot check. | Show what varies, document the first baseline, and keep ordinary smoke-test runs fast. |
+
+## First baseline
+
+Both loopback runs used an Apple M4 Max with 36 GiB RAM, macOS 27.2.1, and Playwright's
+headless Chromium 159.0.8154.6 in single-process mode. The renderer build came from
+`c7718f1` with local benchmark changes, PG 2.17+ (`libretexts-adapt`), and teaching
+corpus revision `e2b023e`. Each report contains 13 startup and 102 render samples at
+seed 1234. The [usage guide](../../USAGE.md#measure-renderer-performance) gives the command.
+
+| Measurement | Run 1 | Run 2 |
+| --- | ---: | ---: |
+| First contentful paint, median | 20 ms | 20 ms |
+| Time to Ready, median (slowest) | 313 ms (346 ms) | 342 ms (356 ms) |
+| Multiple choice preview, first / repeat median | 152 / 66 ms | 162 / 68 ms |
+| Generated plot and ordering preview, first / repeat median | 217 / 114 ms | 221 / 115 ms |
+| Enzyme simulation content, first median | 199 ms | 200 ms |
+| Feedback, slowest | 24 ms | 23 ms |
+| Stress content, slowest (JSmol in both runs) | 1,503 ms | 1,611 ms |
+
+All fixtures rendered offline and both runs stayed within the advisory targets.
+A temporary probe delayed a warmed multiple-choice render request by 500 ms. Preview
+completion rose from 66 ms to 569 ms while feedback took 22 ms and 17 ms, respectively.
+A forced plot decode failure also caused the readiness check to fail.
+
+The separate hosted spot check, at 22:12 UTC on November 27, reached first contentful
+paint in 224 ms and Ready in 1.16 s on the same Chromium and PG release. This measures
+one fresh browser context against the live network and CDN.
+[Hosted editor](https://vosslab.github.io/webwork-live-pg-renderer/)
 
 *Plan created with `vosslab-skills:medium-plan-drafter`.*

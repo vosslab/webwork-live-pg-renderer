@@ -201,24 +201,7 @@ test("renders a generated plot and an ordering control and adapts to a narrow sc
   if (!baseURL) throw new Error("The Playwright configuration must provide the Pages project URL.");
   const traffic = await openOfflineEditor(page, baseURL);
   const profile = await expectedProfile();
-  const fixture = [
-    "DOCUMENT();",
-    "loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGgraphmacros.pl', 'draggableProof.pl', 'PGcourse.pl');",
-    "$graph = init_graph(-2,-2,2,2);",
-    "add_functions($graph, 'x for x in [-2,2] using color:blue');",
-    "$proof = DraggableProof(['Option 1', 'Option 2', 'Option 3'], [], SourceLabel => 'Options', TargetLabel => 'Rank');",
-    "$ordering_html = $proof->Print;",
-    "BEGIN_PGML",
-    "Review the line and arrange the options.",
-    "",
-    "[@ image(insertGraph($graph), width => 180, height => 180, alt => 'Generated plot') @]*",
-    "",
-    "[$ordering_html]*",
-    "END_PGML",
-    "ANS($proof->cmp);",
-    "ENDDOCUMENT();",
-    "",
-  ].join("\n");
+  const fixture = await readFile(resolve(repoRoot, "tests/fixtures/generated_widgets.pg"), "utf8");
   await page.locator("#problem-file").setInputFiles({
     name: "generated-widgets.pg",
     mimeType: "text/plain",

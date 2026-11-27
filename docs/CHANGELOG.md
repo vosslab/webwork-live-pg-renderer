@@ -4,6 +4,8 @@
 
 ### Additions and New Features
 
+- Add an opt-in Playwright benchmark for cold startup and offline renders, with two
+  routine examples and twelve stress problems from the biology teaching corpus.
 - Add a browser JSON download and a headless agent command for rendering local PG and PGML
   through the GitHub Pages editor. Include PG warnings and render failures in the result.
 - Document and promote headless linting through GitHub Pages with no local server.
