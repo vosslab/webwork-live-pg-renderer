@@ -15,6 +15,7 @@
 - Lead the README with the live editor, a first grading exercise, and a randomized microscopy
   question. Add a current source-and-preview screenshot and a local capture script.
 - Increase the Perl/Wasm stack so PG 2.17+ can run the macro-list diagnostic.
+- Make the GitHub Pages link prominent in the README.
 
 ## 2026-11-26
 

@@ -3,7 +3,7 @@
 Write and test WeBWorK questions before assigning them. Edit PG or PGML beside the student view,
 reproduce randomized variants, and check answers with the WeBWorK engine running in your browser.
 
-[**Open the live editor**](https://vosslab.github.io/webwork-live-pg-renderer/)
+> **[Open the live editor on GitHub Pages](https://vosslab.github.io/webwork-live-pg-renderer/)**
 
 ## From source to student view
 
