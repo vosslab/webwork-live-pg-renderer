@@ -1,10 +1,13 @@
 # Pages workflow seed. Activate according to docs/GITHUB_PAGES_STYLE.md.
+# Deploy on pushes to main. Manual runs can select a different PG profile.
 # Install dependencies, prepare the runtime, build, and publish the artifact.
 # Run type checks, lint, unit and browser tests, font checks, audits, and
 # dependency updates locally before pushing.
 name: Deploy GitHub Pages
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       pg_profile:
@@ -28,7 +31,7 @@ jobs:
     name: Build and upload Pages artifact
     runs-on: ubuntu-24.04
     env:
-      PG_PROFILE: ${{ inputs.pg_profile }}
+      PG_PROFILE: ${{ github.event.inputs.pg_profile || 'libretexts-adapt' }}
     permissions:
       contents: read
       pages: read

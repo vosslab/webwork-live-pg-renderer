@@ -7,3 +7,8 @@ may inform [DESIGN_DECISIONS.md](DESIGN_DECISIONS.md) once it is settled, and an
 origin belongs there too. Rules: [REPO_STYLE.md](REPO_STYLE.md).
 [PROPAGATED HEADER - ENTRIES BELOW ARE YOURS]
 <!-- VENDORED HEADER: END -->
+
+## GitHub Pages
+
+- Deploy the editor automatically on pushes to `main`. Keep manual runs available for choosing
+  a PG profile.

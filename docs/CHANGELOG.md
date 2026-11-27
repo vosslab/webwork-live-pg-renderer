@@ -9,6 +9,7 @@
   and in the manual Pages workflow.
 - Bundle the PG 2.17+ plot and ordering assets for offline use. Use the visible
   option text for the accessible names of legacy radio buttons.
+- Deploy GitHub Pages automatically on pushes to `main`.
 
 ### Fixes and Maintenance
 

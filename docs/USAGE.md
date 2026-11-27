@@ -41,9 +41,9 @@ PG_PROFILE=pg-2.21 npm run prepare:pages
 PG_PROFILE=pg-2.21 PORT=8000 ./run_web_server.sh
 ```
 
-For a Pages deployment, select the profile in **Run workflow** after activating
-the [root workflow seed](../deploy-pages.yml). Each deployment serves one profile
-at the site's existing URL.
+GitHub Pages deploys `libretexts-adapt` on pushes to `main`. To deploy PG 2.21,
+select it under **Run workflow** in the [Pages workflow](../.github/workflows/deploy-pages.yml).
+The next push to `main` deploys `libretexts-adapt` again.
 
 The browser preserves the pinned engine's grading behavior. On PG 2.17+, the
 corpus GraphTool and ordering examples accept pointer input in the preview.
