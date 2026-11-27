@@ -1,3 +1,4 @@
+/// <reference lib="esnext.typedarrays" />
 import type {
   EngineReply,
   EngineRequest,
@@ -88,6 +89,14 @@ function isPgFailure(result: Payload): result is Required<PgFailurePayload> {
   return "error" in result && Array.isArray(result.errors) && Array.isArray(result.warnings);
 }
 
+function decodeArchiveFile(base64: string): Uint8Array {
+  if (typeof Uint8Array.fromBase64 === "function") return Uint8Array.fromBase64(base64);
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
+  return bytes;
+}
+
 async function boot(parts: RuntimeParts): Promise<Payload> {
   const runtime = (await import(parts.runtimeUrl)) as RuntimeModule;
   class GuestFilesystem extends runtime.MemoryFileSystem {
@@ -104,10 +113,7 @@ async function boot(parts: RuntimeParts): Promise<Payload> {
   fs = new GuestFilesystem({ "/": "" });
   const files = JSON.parse(await parts.archive.text()) as Record<string, string>;
   for (const [name, base64] of Object.entries(files)) {
-    fs.addFile(
-      name,
-      Uint8Array.from(atob(base64), (character) => character.charCodeAt(0)),
-    );
+    fs.addFile(name, decodeArchiveFile(base64));
   }
   fs.addFile("/adapter/render.pl", parts.program);
   fs.addFile(requests, "{}");

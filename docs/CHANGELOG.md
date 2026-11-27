@@ -28,6 +28,8 @@
 
 ### Fixes and Maintenance
 
+- Decode the PG runtime archive directly into byte arrays when the browser supports it,
+  reducing cold startup time. Keep an `atob` fallback for older browsers.
 - Fetch the pinned zlib archive from its official GitHub release and report download and
   checksum failures with the dependency name and URL.
 - Keep the startup example with the other bundled sources and the corpus manifest with test fixtures.
