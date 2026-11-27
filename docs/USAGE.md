@@ -52,6 +52,10 @@ that its answer filter disallows. The browser shows the same feedback.
 
 ## Edit and check a problem
 
+When the editor and preview are side by side, drag the center divider to change
+their widths. Use its arrow buttons or focus the divider and press Left or
+Right. Press Enter on the divider to return to equal widths.
+
 1. Select **Open problem** to pick a local `.pg` or `.pgml` file, or start with the
    bundled example. Use **Add images** to select companion files referenced in the source.
 2. Set **Seed** and select **Render**. Keep the seed fixed when correcting a specific variant.
@@ -75,6 +79,9 @@ Every example uses PGML for the prompt, inline graders, and solution. The two MA
 examples use the ADAPT handbook's Yes/No pattern, with a separate score for each
 statement on both PG profiles.
 
+When adapting an example, fill in the author, institution, and date in its OPL
+header. The bundled examples use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 | Example | What to try |
 | --- | --- |
 | MC | Choose one radio option. |
@@ -92,35 +99,8 @@ Select **Download last result JSON** after a render, answer check, or PG diagnos
 The result records the filename, seed, action, and engine release for that attempt.
 After changing the source or settings, render again to capture the new version.
 
-Agents can run the same workflow from a checkout with Node.js and Chromium. Set up
-the client once from the repository root.
-
-```bash
-npm ci --no-audit
-npx playwright install chromium
-```
-
-To render a local file and inspect its diagnostics with `jq`, run:
-
-```bash
-node tools/render_pg.mjs -i problem.pg -s 1234 > result.json
-jq '.flags.error_flag, .debug.pg_warn, .errors' result.json
-```
-
-The command loads the [published editor](https://vosslab.github.io/webwork-live-pg-renderer/)
-and takes Chromium offline before opening the file. Use `--base-url` with a loopback
-URL such as `http://127.0.0.1:8000/pg-renderer/` to test a locally served build. The default
-seed is `1234`. Pass `--instructor` for the instructor view, including correct-answer data.
-
-The command prints one JSON object and exits successfully when PG completes the attempt.
-Check `flags.error_flag` for a PG rejection. Invalid input, a failed startup, or a missing
-or incompatible JSON export produces a nonzero exit and a message on stderr.
-
-Schema version `1` keeps the original lint workflow's `flags.error_flag` and
-`debug.pg_warn` fields. The `errors` array carries the PG diagnostic text. On success,
-`renderedHTML` is the PG body fragment, with header fragments and image data in
-separate fields. On PG rejection, `renderedHTML` is `null`. Use the editor preview to
-review layout and interactive widgets.
+For headless rendering and machine-readable lint diagnostics, see
+[HOW_TO_LINT.md](HOW_TO_LINT.md).
 
 ## Run the corpus checks
 

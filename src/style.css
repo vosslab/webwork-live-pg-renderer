@@ -154,6 +154,10 @@ button.primary:enabled:hover {
   font-family: var(--code-font);
 }
 
+#example-select {
+  max-inline-size: 100%;
+}
+
 .workspace {
   display: grid;
   align-content: start;
@@ -161,6 +165,45 @@ button.primary:enabled:hover {
   min-inline-size: 0;
   min-block-size: 0;
   padding: 0.5rem;
+}
+
+.pane-divider {
+  display: none;
+}
+
+.pane-divider button {
+  min-block-size: 1.5rem;
+  padding: 0;
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+#pane-splitter {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  cursor: col-resize;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#pane-splitter::before {
+  inline-size: 0.25rem;
+  block-size: 2.75rem;
+  border-radius: 0.25rem;
+  background: var(--muted);
+  content: "";
+}
+
+#pane-splitter:hover,
+#pane-splitter:active {
+  border-radius: 0.375rem;
+  background: var(--control);
+}
+
+#pane-splitter:focus-visible {
+  outline-offset: -0.16rem;
 }
 
 .pane {
@@ -280,6 +323,19 @@ button.primary:enabled:hover {
     align-content: stretch;
   }
 
+  .workspace:has(> .pane-divider:not([hidden])) {
+    grid-template-columns:
+      minmax(0, var(--editor-width, 1fr)) var(--divider-width, 1.5rem)
+      minmax(0, var(--preview-width, 1fr));
+    column-gap: 0;
+  }
+
+  .pane-divider:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
   .pane-content {
     block-size: auto;
   }
@@ -294,5 +350,13 @@ button.primary:enabled:hover {
 @media (pointer: coarse) {
   :root {
     --control-height: 2.75rem;
+  }
+
+  .workspace {
+    --divider-width: var(--control-height);
+  }
+
+  .pane-divider button {
+    min-block-size: var(--control-height);
   }
 }

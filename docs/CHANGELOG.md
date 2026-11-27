@@ -6,12 +6,17 @@
 
 - Add a browser JSON download and a headless agent command for rendering local PG and PGML
   through the GitHub Pages editor. Include PG warnings and render failures in the result.
+- Document and promote headless linting through GitHub Pages with no local server.
 - Bundle eight editable examples covering single choice, multiple answers, matching, ordering,
   text blanks, numeric answers, and mixed answer types using the ADAPT handbook's PGML-first
   structure.
+- Add fill-in author, institution, and date fields, subject labels, and CC BY 4.0 notices to the
+  bundled examples.
 
 ### Behavior or Interface Changes
 
+- Make the center divider adjustable with a pointer or keyboard when the editor and preview
+  are side by side.
 - Default to the `libretexts-adapt` build profile pinned to upstream PG 2.17+ at
   `a29b85f259fac1924688a2a6f8b80b9715c4bc55`. Keep PG 2.21 selectable locally
   and in the manual Pages workflow.

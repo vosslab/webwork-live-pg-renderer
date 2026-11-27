@@ -3,8 +3,17 @@
 ## Decide which nitrogenous bases belong to the purine class.
 ## ENDDESCRIPTION
 ## KEYWORDS('purines','multiple answer','RadioButtons')
+## DBsubject('Molecular Biology')
+## DBchapter('Nucleic acids')
+## DBsection('Nitrogenous bases')
 ## Level(1)
+## Date('YYYY-MM-DD')
+## Author('Your name')
+## Institution('Your institution')
 ## Language(en)
+# Replace the date and attribution placeholders before sharing this problem.
+# This work is licensed under CC BY 4.0 (Creative Commons Attribution 4.0
+# International License). https://creativecommons.org/licenses/by/4.0/
 
 DOCUMENT();
 

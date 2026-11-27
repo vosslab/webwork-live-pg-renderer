@@ -45,8 +45,8 @@
         <button id="render-problem" class="primary" type="button" disabled>Render</button>
       </div>
     </header>
-    <main class="workspace">
-      <section class="pane" aria-label="Problem source">
+    <main id="workspace" class="workspace">
+      <section id="source-pane" class="pane" aria-label="Problem source">
         <header class="pane-header">
           <label class="example-field" for="example-select">Examples</label>
           <select id="example-select"></select>
@@ -56,6 +56,23 @@
         </header>
         <div id="editor" class="pane-content"></div>
       </section>
+      <div id="pane-divider" class="pane-divider" hidden>
+        <button id="more-preview" type="button" aria-label="Widen preview" title="Widen preview">
+          <span aria-hidden="true">&lsaquo;</span>
+        </button>
+        <button id="more-editor" type="button" aria-label="Widen editor" title="Widen editor">
+          <span aria-hidden="true">&rsaquo;</span>
+        </button>
+        <div
+          id="pane-splitter"
+          role="separator"
+          tabindex="0"
+          aria-label="Resize editor and preview"
+          aria-controls="source-pane"
+          aria-orientation="vertical"
+          title="Drag to resize. Use arrow keys or press Enter for equal widths."
+        ></div>
+      </div>
       <section class="pane" aria-labelledby="preview-title">
         <header class="pane-header">
           <h2 id="preview-title">Rendered problem</h2>

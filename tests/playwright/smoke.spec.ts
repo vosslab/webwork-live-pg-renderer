@@ -233,9 +233,48 @@ test("renders a generated plot and an ordering control and adapts to a narrow sc
     .toBeGreaterThan(0);
   await exerciseOrdering(page, profile.id === "libretexts-adapt");
 
+  await page.setViewportSize({ width: 1200, height: 820 });
+  const divider = page.getByRole("separator", { name: "Resize editor and preview", exact: true });
+  const editor = page.getByRole("textbox", { name: "Problem source" });
+  await expect(divider).toHaveAttribute("aria-valuenow", "50");
+  await page.getByRole("button", { name: "Widen preview" }).click();
+  await expect(divider).toHaveAttribute("aria-valuenow", "45");
+  await page.getByRole("button", { name: "Widen editor" }).click();
+  await expect(divider).toHaveAttribute("aria-valuenow", "50");
+  await divider.focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(divider).toHaveAttribute("aria-valuenow", "45");
+  await page.keyboard.press("ArrowRight");
+  await expect(divider).toHaveAttribute("aria-valuenow", "50");
+  await page.keyboard.press("End");
+  const widest = Number(await divider.getAttribute("aria-valuenow"));
+  await page.keyboard.press("Home");
+  await expect
+    .poll(async () => Number(await divider.getAttribute("aria-valuenow")))
+    .toBeLessThan(widest);
+  await page.keyboard.press("Enter");
+  await expect(divider).toHaveAttribute("aria-valuenow", "50");
+
+  const dividerBox = await divider.boundingBox();
+  const editorBefore = await editor.boundingBox();
+  if (!dividerBox || !editorBefore)
+    throw new Error("The divider and editor require visible bounds.");
+  await page.mouse.move(dividerBox.x + dividerBox.width / 2, dividerBox.y + dividerBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(
+    dividerBox.x + dividerBox.width / 2 + 120,
+    dividerBox.y + dividerBox.height / 2,
+    { steps: 3 },
+  );
+  await page.mouse.up();
+  await expect
+    .poll(async () => (await editor.boundingBox())?.width ?? 0)
+    .toBeGreaterThan(editorBefore.width);
+  await divider.focus();
+  await page.keyboard.press("Enter");
+
   for (const width of [1200, 430]) {
     await page.setViewportSize({ width, height: 820 });
-    const editor = page.getByRole("textbox", { name: "Problem source" });
     const frame = page.locator('iframe[title="Problem preview"]');
     await expect(editor).toBeVisible();
     await expect(frame).toBeVisible();
@@ -252,6 +291,9 @@ test("renders a generated plot and an ordering control and adapts to a narrow sc
     await page.screenshot({ path: screenshot, fullPage: true, animations: "disabled" });
     await testInfo.attach(`layout-${width}`, { path: screenshot, contentType: "image/png" });
   }
+  await expect(divider).toBeHidden();
+  await page.setViewportSize({ width: 1200, height: 820 });
+  await expect(divider).toBeVisible();
   await page.getByRole("button", { name: "Open problem" }).focus();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Save", exact: true })).toBeFocused();

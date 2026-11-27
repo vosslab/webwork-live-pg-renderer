@@ -1,6 +1,7 @@
 import { createEditor } from "./editor";
 import { EngineClient, PgRenderFailure } from "./engine_client";
 import { exampleProblems } from "./examples";
+import { setupPaneDivider } from "./pane_divider";
 import { Preview } from "./preview";
 import type {
   EngineVersion,
@@ -46,6 +47,14 @@ const instructor = element("instructor", HTMLInputElement);
 const showHints = element("show-hints", HTMLInputElement);
 const renderButton = element("render-problem", HTMLButtonElement);
 const status = element("status", HTMLElement);
+
+setupPaneDivider(
+  element("workspace", HTMLElement),
+  element("pane-divider", HTMLElement),
+  element("pane-splitter", HTMLElement),
+  element("more-preview", HTMLButtonElement),
+  element("more-editor", HTMLButtonElement),
+);
 
 const [startupExample] = exampleProblems;
 const editor = createEditor(element("editor", HTMLDivElement), startupExample.source);

@@ -1,7 +1,7 @@
 # WeBWorK Live PG Renderer
 
-Write and test WeBWorK questions before assigning them. Edit PG or PGML beside the student view,
-reproduce randomized variants, and check answers with the WeBWorK engine running in your browser.
+Create and check WeBWorK PG and PGML questions in a browser, with a live student preview and
+headless GitHub Pages linting for people and agents.
 
 > **[Open the live editor on GitHub Pages](https://vosslab.github.io/webwork-live-pg-renderer/)**
 
@@ -18,6 +18,25 @@ measurement to grade the response.
 The default build uses [PG 2.17+](https://github.com/openwebwork/pg/commit/a29b85f259fac1924688a2a6f8b80b9715c4bc55)
 as a baseline for LibreTexts ADAPT. Check the finished problem in your course too, since its
 settings and supported macros can differ.
+
+## Headless lint for agents
+
+Agents can lint a local `.pg` or `.pgml` file against the hosted renderer. The
+command loads the GitHub Pages runtime, takes Chromium offline, and only then
+opens the local source file. It needs Node.js 26, Chromium, and `jq`, with no
+local server or Podman runtime.
+
+```bash
+npm ci --no-audit
+npx playwright install chromium
+node tools/render_pg.mjs -i src/examples/multiple_choice.pgml -s 1234 > result.json &&
+  jq -e '.flags.error_flag == 0 and (.debug.pg_warn | length == 0)' result.json > /dev/null
+```
+
+This example succeeds when PG renders without warnings. Replace the example path
+with your own problem. Read
+[docs/HOW_TO_LINT.md](docs/HOW_TO_LINT.md) for the JSON fields, PG-error
+handling, and an instructor-view render.
 
 ## Quick start
 
@@ -53,7 +72,7 @@ submit `60` micrometers. Set the seed to `4321` and render again. The cell now m
 
 - New to PGML? Start with [Edit Your First Problem in the ADAPT WeBWorK Handbook](https://chem.libretexts.org/Courses/Remixer_University/The_ADAPT_WeBWorK_Handbook/01:_Introduction/1.06:_Quickstart_-_Edit_Your_First_Problem).
 - Find more editor workflows and local setup in [docs/USAGE.md](docs/USAGE.md).
-- Export results for linting or automation. [Get a JSON result](docs/USAGE.md#get-a-json-result)
+- Lint PG and PGML against the hosted renderer. [docs/HOW_TO_LINT.md](docs/HOW_TO_LINT.md)
 - If a problem renders or grades unexpectedly, report the seed and what you expected in
   [GitHub Issues](https://github.com/vosslab/webwork-live-pg-renderer/issues).
 
