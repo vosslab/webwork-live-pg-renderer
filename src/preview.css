@@ -1,0 +1,120 @@
+:root {
+  color-scheme: light;
+  font:
+    1rem/1.55 system-ui,
+    sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: 1rem;
+  background: white;
+  color: #20242a;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.problem-content {
+  overflow-wrap: anywhere;
+}
+
+.problem-content :where(img, svg, canvas) {
+  max-inline-size: 100%;
+}
+
+.problem-content :where(img) {
+  block-size: auto;
+}
+
+.problem-content table {
+  max-inline-size: 100%;
+}
+
+.problem-content
+  :where(input:not([type]), input[type="text"], input[type="number"], select, textarea) {
+  max-inline-size: 100%;
+}
+
+.drag-help {
+  max-inline-size: min(36rem, 80%);
+  border: 1px solid #d2dce6;
+  border-radius: 0.4rem;
+  overscroll-behavior: contain;
+}
+
+.drag-help::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.drag-help h1 {
+  margin-block: 0 0.5rem;
+  font-size: 1.125rem;
+}
+
+.preview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 1.25rem 0.5rem;
+}
+
+.preview-actions button {
+  border: 1px solid #6557d2;
+  border-radius: 0.4rem;
+  background: white;
+  color: #3424ab;
+  font: inherit;
+  font-weight: 600;
+  padding: 0.45rem 0.8rem;
+}
+
+.preview-actions button:last-child {
+  background: #5745cc;
+  color: white;
+}
+
+.preview-actions button:disabled {
+  opacity: 0.6;
+}
+
+:where(button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid #275ce0;
+  outline-offset: 2px;
+}
+
+#answer-results {
+  margin-block: 1rem;
+  padding: 0.75rem;
+  border: 1px solid #d2dce6;
+  border-radius: 0.4rem;
+}
+
+#answer-results h2 {
+  font-size: 1rem;
+  margin: 0 0 0.5rem;
+}
+
+#answer-results output {
+  font-weight: 600;
+}
+
+#answer-results article {
+  margin-block: 0.65rem;
+}
+
+#preview-messages {
+  margin-block-start: 1rem;
+  color: #805000;
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

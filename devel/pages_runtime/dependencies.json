@@ -1,0 +1,64 @@
+{
+  "pg": {
+    "libretexts-adapt": {
+      "release": "2.17",
+      "revision": "a29b85f259fac1924688a2a6f8b80b9715c4bc55",
+      "sha256": "d868024626c3888bf3f7d22a4a73c8a96c007fed6d579fac6f9033d25ca62926"
+    },
+    "pg-2.21": {
+      "release": "2.21",
+      "revision": "726ff42840f968a1d6dfcc270c23c297e1d963f4",
+      "sha256": "2e9f7121691a71ee528a3e338e15f33b904f6e5ef7372cb7ed9c3993341878a3"
+    }
+  },
+  "zeroperl-ts": [
+    "https://registry.npmjs.org/@6over3/zeroperl-ts/-/zeroperl-ts-1.0.10.tgz",
+    "c46c5ffff4f2c2216137a6b34b4eb03f5554e17a2b88979463c5f61dffb36fed"
+  ],
+  "apache-license": [
+    "https://www.apache.org/licenses/LICENSE-2.0.txt",
+    "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  ],
+  "perl": {
+    "Tie-IxHash": [
+      "https://cpan.metacpan.org/authors/id/C/CH/CHORNY/Tie-IxHash-1.23.tar.gz",
+      "fabb0b8c97e67c9b34b6cc18ed66f6c5e01c55b257dcf007555e0b027d4caf56"
+    ],
+    "Class-Accessor": [
+      "https://cpan.metacpan.org/authors/id/K/KA/KASEI/Class-Accessor-0.51.tar.gz",
+      "bf12a3e5de5a2c6e8a447b364f4f5a050bf74624c56e315022ae7992ff2f411c"
+    ],
+    "Class-Tiny": [
+      "https://cpan.metacpan.org/authors/id/D/DA/DAGOLDEN/Class-Tiny-1.008.tar.gz",
+      "ee058a63912fa1fcb9a72498f56ca421a2056dc7f9f4b67837446d6421815615"
+    ],
+    "UUID-Tiny": [
+      "https://cpan.metacpan.org/authors/id/C/CA/CAUGUSTIN/UUID-Tiny-1.04.tar.gz",
+      "6dcd92604d64e96cc6c188194ae16a9d3a46556224f77b6f3d1d1312b68f9a3d"
+    ],
+    "Locale-Maketext-Lexicon": [
+      "https://cpan.metacpan.org/authors/id/D/DR/DRTECH/Locale-Maketext-Lexicon-1.00.tar.gz",
+      "b73f6b04a58d3f0e38ebf2115a4c1532f1a4eef6fac5c6a2a449e4e14c1ddc7c"
+    ],
+    "URI": [
+      "https://cpan.metacpan.org/authors/id/O/OA/OALDERS/URI-5.40.tar.gz",
+      "ef5d2ef099a1a24a6e83ffe543de73337805d3d39c00b84fa205d725ad1a1b63"
+    ],
+    "JSON": [
+      "https://cpan.metacpan.org/authors/id/I/IS/ISHIGAKI/JSON-4.11.tar.gz",
+      "713bdbe724dbb915ed50265ffe47e079a511980cb2427aa19076788bb64c3182"
+    ],
+    "Mojolicious": [
+      "https://cpan.metacpan.org/authors/id/S/SR/SRI/Mojolicious-9.54.tar.gz",
+      "8568cdd99a2a7efd568920c504f00a2e5a86f063b7fd1c89552533b5309773bd"
+    ],
+    "Types-Serialiser": [
+      "https://cpan.metacpan.org/authors/id/M/ML/MLEHMANN/Types-Serialiser-1.01.tar.gz",
+      "f8c7173b0914d0e3d957282077b366f0c8c70256715eaef3298ff32b92388a80"
+    ],
+    "common-sense": [
+      "https://cpan.metacpan.org/authors/id/M/ML/MLEHMANN/common-sense-3.75.tar.gz",
+      "a86a1c4ca4f3006d7479064425a09fa5b6689e57261fcb994fe67d061cba0e7e"
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'nonce-__PREVIEW_NONCE__' __PREVIEW_EVAL__; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; base-uri 'none'; form-action 'none'"
+    />
+    <title>Problem preview</title>
+    <!-- PREVIEW_STYLE -->
+  </head>
+  <body>
+    <main>
+      <form id="problem-form">
+        <div id="problem-body" class="problem-content"></div>
+        <div class="preview-actions" hidden>
+          <button type="button" id="preview-answers">Preview Answers</button>
+          <button type="button" id="submit-answers">Submit Answers</button>
+        </div>
+      </form>
+      <section id="answer-results" aria-label="Answer results" hidden></section>
+      <details id="preview-messages" hidden>
+        <summary>Preview messages</summary>
+        <ul></ul>
+      </details>
+    </main>
+    <!-- PREVIEW_SCRIPT -->
+  </body>
+</html>

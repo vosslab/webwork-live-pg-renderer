@@ -1,0 +1,81 @@
+# Standalone defaults carried over from the retired renderer for PG 2.17.
+specialPGEnvironmentVars:
+  waiveExplanations: 0
+  useOldAnswerMacros: 0
+  parseAlternatives: 0
+  convertFullWidthCharacters: 0
+  problemPreamble: {TeX: '', HTML: ''}
+  problemPostamble: {TeX: '', HTML: ''}
+  entryAssist: MathQuill
+  use_javascript_for_live3d: 1
+  onTheFlyImageSize: 400
+
+ansEvalDefaults:
+  functAbsTolDefault: 0.001
+  functLLimitDefault: 0.0000001
+  functMaxConstantOfIntegration: 1E8
+  functNumOfPoints: 3
+  functRelPercentTolDefault: 0.1
+  functULimitDefault: 0.9999999
+  functVarDefault: x
+  functZeroLevelDefault: 1E-14
+  functZeroLevelTolDefault: 1E-12
+  numAbsTolDefault: 0.001
+  numFormatDefault: ''
+  numRelPercentTolDefault: 0.1
+  numZeroLevelDefault: 1E-14
+  numZeroLevelTolDefault: 1E-12
+  useBaseTenLog: 0
+  defaultDisplayMatrixStyle: '[s]'
+
+modules:
+  - [Encode]
+  - ['Encode::Encoding']
+  - ['HTML::Parser']
+  - ['HTML::Entities']
+  - [DynaLoader]
+  - [Exporter]
+  - [GD]
+  - [utf8]
+  - [AlgParser, AlgParserWithImplicitExpand, Expr, ExprWithImplicitExpand]
+  - [AnswerHash, AnswerEvaluator]
+  - [WWPlot]
+  - [Circle]
+  - ['Class::Accessor']
+  - [Complex]
+  - [Complex1]
+  - [Distributions]
+  - [Fraction]
+  - [Fun]
+  - [Hermite]
+  - [Label]
+  - [ChoiceList]
+  - [Match]
+  - [MatrixReal1]
+  - [Matrix]
+  - [Multiple]
+  - [PGrandom]
+  - [Regression]
+  - [Select]
+  - [Units]
+  - [VectorField]
+  - [Parser]
+  - [Value]
+  - ['Parser::Legacy']
+  - [Statistics]
+  - [Applet]
+  - [PGcore]
+  - [PGalias]
+  - [PGresource]
+  - [PGloadfiles]
+  - [PGanswergroup]
+  - [PGresponsegroup]
+  - ['Tie::IxHash']
+  - ['Locale::Maketext']
+  - ['WeBWorK::PG::Localize']
+  - [JSON]
+  - ['Class::Tiny']
+  - ['IO::Handle']
+  - [DragNDrop]
+  - ['Types::Serialiser']
+  - [strict]

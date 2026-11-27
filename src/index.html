@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>WeBWorK PG Renderer</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header class="toolbar">
+      <h1>WeBWorK renderer</h1>
+      <div class="toolbar-group" role="group" aria-label="Problem files">
+        <button id="open-problem" type="button">Open problem</button>
+        <input id="problem-file" type="file" accept=".pg,.pgml" hidden />
+        <button id="save-problem" type="button">Save</button>
+        <button id="add-images" type="button">Add images</button>
+        <input
+          id="image-files"
+          type="file"
+          accept=".png,.jpg,.jpeg,.gif,.svg,.webp"
+          multiple
+          hidden
+        />
+      </div>
+      <div class="toolbar-group render-settings" role="group" aria-label="Render settings">
+        <label class="seed-field" for="seed">
+          <span>Seed</span>
+          <input
+            id="seed"
+            type="number"
+            inputmode="numeric"
+            min="1"
+            max="999999"
+            value="1234"
+            required
+          />
+        </label>
+        <button id="new-seed" type="button" aria-label="New seed" title="New seed">
+          <span aria-hidden="true">&#x1f3b2;</span>
+        </button>
+        <label class="setting"><input id="instructor" type="checkbox" /> Instructor</label>
+        <label class="setting"><input id="show-hints" type="checkbox" /> Show hints</label>
+        <button id="render-problem" class="primary" type="button" disabled>Render</button>
+      </div>
+    </header>
+    <main class="workspace">
+      <section class="pane" aria-labelledby="source-title">
+        <header class="pane-header">
+          <h2 id="source-title">Problem source</h2>
+          <span id="filename" class="filename">MultipleChoiceRadio.pg</span>
+          <span id="image-count" hidden></span>
+        </header>
+        <div id="editor" class="pane-content"></div>
+      </section>
+      <section class="pane" aria-labelledby="preview-title">
+        <header class="pane-header">
+          <h2 id="preview-title">Rendered problem</h2>
+          <p id="status" role="status" data-pg-status="loading">Loading renderer...</p>
+        </header>
+        <div id="preview-host" class="pane-content">
+          <p class="placeholder">Render the problem to see the preview.</p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
