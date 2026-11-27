@@ -1,0 +1,22 @@
+DOCUMENT();
+
+loadMacros('PGstandard.pl', 'MathObjects.pl', 'PGML.pl', 'PGcourse.pl');
+Context('Numeric');
+
+$scale_um = 10;
+$bar_mm = 5;
+$cell_mm = 5 * random(2, 8, 1);
+$width = Real($cell_mm * $scale_um / $bar_mm);
+
+BEGIN_PGML
+## Measure a cell from a micrograph
+
+On a printed micrograph, a [$bar_mm] mm scale bar represents [$scale_um] micrometers.
+On that same print, a cell measures [$cell_mm] mm across.
+
+How wide is the actual cell?
+
+[_____]{$width} micrometers
+END_PGML
+
+ENDDOCUMENT();

@@ -1,50 +1,60 @@
-# WeBWorK PG Renderer and Editor
+# WeBWorK Live PG Renderer
 
-Write and test WeBWorK problems in your browser. Edit PG or PGML beside its preview, reuse a seed to reproduce a variant, and check student answers with the PG engine running locally in WebAssembly.
+Write and test WeBWorK questions before assigning them. Edit PG or PGML beside the student view,
+reproduce randomized variants, and check answers with the WeBWorK engine running in your browser.
 
-The default `libretexts-adapt` build uses the original
-[PG 2.17+ revision](https://github.com/openwebwork/pg/tree/a29b85f259fac1924688a2a6f8b80b9715c4bc55)
-for authoring problems intended for LibreTexts ADAPT.
+[**Open the live editor**](https://vosslab.github.io/webwork-live-pg-renderer/)
 
-## Try the bundled problem
+## From source to student view
 
-The editor opens with [MultipleChoiceRadio.pg](MultipleChoiceRadio.pg). At seed `1234`,
-render the problem, select **Blue**, then preview and submit the answer. Change the
-prompt in the editor and render again with the same seed to check your wording.
+The microscopy example asks students to use a scale bar to calculate a cell's actual width.
+The seed sets the cell measurement shown to the student. The answer checker uses that same
+measurement to grade the response.
 
 <!-- screenshots:begin (managed by screenshot-docs) -->
+![Microscopy problem source beside the student preview, where 60 micrometers scores 100%](docs/screenshots/renderer_editor.webp)
 <!-- screenshots:end -->
+
+The default build uses [PG 2.17+](https://github.com/openwebwork/pg/commit/a29b85f259fac1924688a2a6f8b80b9715c4bc55)
+as a baseline for LibreTexts ADAPT. Check the finished problem in your course too, since its
+settings and supported macros can differ.
 
 ## Quick start
 
-With [the local build tools](docs/USAGE.md#run-the-editor-locally) installed, run
-the following from this directory.
+1. Open the live editor and wait for **Ready**. No WeBWorK account is needed. You can keep
+   the tab open and continue working offline after the editor loads.
+2. Leave **Seed** at `1234` and select **Render**. The bundled [MultipleChoiceRadio.pg](MultipleChoiceRadio.pg)
+   question asks for a favorite color.
+3. Select **Blue** and click **Preview Answers** to see how the answer is interpreted. Click
+   **Submit Answers** to check the score. Blue earns **100%**. Render again and submit **Red**
+   to see an incorrect answer score **0%**.
+4. Change the prompt from `My favorite color is` to `Which color is the sky on a clear day?`.
+   Select **Render** again with the same seed. The wording updates and the choices stay in order.
 
-```bash
-npm ci --no-audit
-npm run prepare:pages
-PORT=8000 ./run_web_server.sh
-```
+## Try a randomized question
 
-Open the [local editor](http://127.0.0.1:8000/pg-renderer/) in Chromium. Wait for
-**Ready**, then try the bundled problem. Keep the tab open to edit, preview, and
-check answers offline.
+Download [docs/examples/microscope_scale.pg](docs/examples/microscope_scale.pg), select
+**Open problem**, and render it at seed `1234`. The cell measures 30 mm on the print, so
+submit `60` micrometers. Set the seed to `4321` and render again. The cell now measures
+25 mm on the print. Calculate and submit the new width using the same scale bar.
 
-## Work with your own files
+## Test your own questions
 
-- Use **Open problem** to pick a local `.pg` or `.pgml` file. Select its companion images when needed.
-- Keep the same seed while editing a variant. Generate a new seed when you are ready to check another.
-- Use **Instructor** and **Show hints** to review different presentations of the problem.
-- Save the edited source as a download and keep your original file separately.
+- Open a `.pg` or `.pgml` file, or paste your source into the editor. Use **Add images** for
+  local images referenced by the problem.
+- Record the seed when a variant has a problem. Keep it while fixing the wording or grading,
+  then select **New seed** (the dice button) to test another variant.
+- Submit a correct answer and a common wrong answer to see the feedback students receive.
+  Use **Show hints** to proofread hints and **Instructor** to review the instructor view.
+- Select **Save** to download your edited source file.
 
-## Documentation
+## Guides and feedback
 
-- [docs/USAGE.md](docs/USAGE.md) covers authoring, local setup, and corpus checks.
-- [docs/CODE_ARCHITECTURE.md](docs/CODE_ARCHITECTURE.md) explains how PG and interactive assets run offline.
-- [docs/FILE_STRUCTURE.md](docs/FILE_STRUCTURE.md) maps app sources and generated files.
-- [docs/archive/pages_renderer.md](docs/archive/pages_renderer.md) records the completed Pages migration plan.
-- [docs/active_plans/reports/pages_renderer_execution.md](docs/active_plans/reports/pages_renderer_execution.md) records acceptance results.
+- New to PGML? Start with [Edit Your First Problem in the ADAPT WeBWorK Handbook](https://chem.libretexts.org/Courses/Remixer_University/The_ADAPT_WeBWorK_Handbook/01:_Introduction/1.06:_Quickstart_-_Edit_Your_First_Problem).
+- Find more editor workflows and local setup in [docs/USAGE.md](docs/USAGE.md).
+- If a problem renders or grades unexpectedly, report the seed and what you expected in
+  [GitHub Issues](https://github.com/vosslab/webwork-live-pg-renderer/issues).
 
-This project builds on the [upstream WeBWorK renderer](https://github.com/openwebwork/renderer)
-and [WeBWorK PG](https://github.com/openwebwork/pg). See [LICENSE.GPL-3.0](LICENSE.GPL-3.0) and
-[docs/AUTHORS.md](docs/AUTHORS.md).
+This browser edition builds on the [server-based WeBWorK PG Renderer](https://github.com/vosslab/webwork-pg-renderer),
+the [upstream renderer](https://github.com/openwebwork/renderer), and [WeBWorK PG](https://github.com/openwebwork/pg).
+See [LICENSE.GPL-3.0](LICENSE.GPL-3.0) and [docs/AUTHORS.md](docs/AUTHORS.md).
