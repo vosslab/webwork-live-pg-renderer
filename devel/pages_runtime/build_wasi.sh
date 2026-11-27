@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
 
 script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 root_dir=$(cd "$script_dir/../.." && pwd)
@@ -9,6 +9,7 @@ mkdir -p "$cache" "$(dirname "$output")"
 output="$(cd "$(dirname "$output")" && pwd)/$(basename "$output")"
 
 work_dir=$(mktemp -d)
+trap 'printf "Perl/Wasm build failed in %s at line %s: %s\n" "${BASH_SOURCE[0]##*/}" "$LINENO" "$BASH_COMMAND" >&2' ERR
 trap 'if [[ $? == 0 ]]; then rm -rf -- "$work_dir"; else echo "Build files kept at $work_dir" >&2; fi' EXIT
 
 # shellcheck source=devel/pages_runtime/prepare_wasi_toolchain.sh
@@ -50,8 +51,8 @@ test -s "$WASM_DIR/zeroperl.wasm"
 	printf 'ZeroPerl\n\n'
 	cat "$REPO_DIR/LICENSE"
 	printf '\nPerl %s (including mro, Socket and Storable)\n\n' "$PERL_VERSION"
-	cat "$NATIVE_DIR/Artistic" "$NATIVE_DIR/Copying"
-	sed -n '1,14p' "$NATIVE_DIR/dist/Storable/README"
+	cat "$WASM_DIR/Artistic" "$WASM_DIR/Copying"
+	sed -n '1,14p' "$WASM_DIR/dist/Storable/README"
 	printf '\nYAML::XS\n\n'
 	cat "$work_dir/yaml-licenses.txt"
 	printf '\nzlib\n\n'

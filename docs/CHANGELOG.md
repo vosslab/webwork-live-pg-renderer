@@ -13,6 +13,8 @@
 
 ### Fixes and Maintenance
 
+- Use GitHub's runner temp directory for Pages preparation and log where the Perl/Wasm build fails.
+- Read Perl license notices from the current build so a partial native cache can be reused.
 - Lead the README with the live editor, a first grading exercise, and a randomized microscopy
   question. Add a current source-and-preview screenshot and a local capture script.
 - Increase the Perl/Wasm stack so PG 2.17+ can run the macro-list diagnostic.

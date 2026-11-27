@@ -31,7 +31,7 @@ jobs:
     name: Build and upload Pages artifact
     runs-on: ubuntu-24.04
     env:
-      PG_PROFILE: ${{ github.event.inputs.pg_profile || 'libretexts-adapt' }}
+      PG_PROFILE: ${{ inputs.pg_profile || 'libretexts-adapt' }}
     permissions:
       contents: read
       pages: read
@@ -44,6 +44,8 @@ jobs:
           cache: npm
       - run: npm ci --no-audit
       - run: npm run prepare:pages
+        env:
+          TMPDIR: ${{ runner.temp }}
       - run: ./build_github_pages.sh
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
