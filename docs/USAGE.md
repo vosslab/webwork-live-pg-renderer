@@ -65,6 +65,63 @@ that its answer filter disallows. The browser shows the same feedback.
 If a render fails, read the diagnostics, correct the source, and render again with
 the same seed.
 
+## Load a bundled example
+
+Choose an item from **Examples** and select **Load example**. Then select **Render**.
+You can edit and save each example just like a local file. The examples are available
+offline after the editor loads and work with both PG profiles.
+
+Every example uses PGML for the prompt, inline graders, and solution. The two MA
+examples use the ADAPT handbook's Yes/No pattern, with a separate score for each
+statement on both PG profiles.
+
+| Example | What to try |
+| --- | --- |
+| MC | Choose one radio option. |
+| MA | Mark each statement Yes or No. |
+| MATCH | Choose a match for each row. |
+| ORDER | Give each item a different rank. |
+| FIB | Type a word into a blank. |
+| NUMERIC | Enter a number within the stated tolerance. |
+| MC + NUMERIC | Choose a radio option and enter a number. |
+| MA + MATCH | Mark each statement Yes or No and complete the matching rows. |
+
+## Get a JSON result
+
+Select **Download last result JSON** after a render, answer check, or PG diagnostic.
+The result records the filename, seed, action, and engine release for that attempt.
+After changing the source or settings, render again to capture the new version.
+
+Agents can run the same workflow from a checkout with Node.js and Chromium. Set up
+the client once from the repository root.
+
+```bash
+npm ci --no-audit
+npx playwright install chromium
+```
+
+To render a local file and inspect its diagnostics with `jq`, run:
+
+```bash
+node tools/render_pg.mjs -i problem.pg -s 1234 > result.json
+jq '.flags.error_flag, .debug.pg_warn, .errors' result.json
+```
+
+The command loads the [published editor](https://vosslab.github.io/webwork-live-pg-renderer/)
+and takes Chromium offline before opening the file. Use `--base-url` with a loopback
+URL such as `http://127.0.0.1:8000/pg-renderer/` to test a locally served build. The default
+seed is `1234`. Pass `--instructor` for the instructor view, including correct-answer data.
+
+The command prints one JSON object and exits successfully when PG completes the attempt.
+Check `flags.error_flag` for a PG rejection. Invalid input, a failed startup, or a missing
+or incompatible JSON export produces a nonzero exit and a message on stderr.
+
+Schema version `1` keeps the original lint workflow's `flags.error_flag` and
+`debug.pg_warn` fields. The `errors` array carries the PG diagnostic text. On success,
+`renderedHTML` is the PG body fragment, with header fragments and image data in
+separate fields. On PG rejection, `renderedHTML` is `null`. Use the editor preview to
+review layout and interactive widgets.
+
 ## Run the corpus checks
 
 Install Chromium with `npx playwright install chromium` before the first browser test.
@@ -74,7 +131,7 @@ Run the smoke test against `dist/` to check the bundled problem.
 npm run test:playwright -- smoke.spec.ts
 ```
 
-The renderer uses [bpw-problems.txt](../bpw-problems.txt) as its release corpus.
+The renderer uses [bpw_problems.txt](../tests/fixtures/bpw_problems.txt) as its release corpus.
 The fixtures live in the biology-problems checkout at
 `../PROBLEMS/biology-problems` by default. Set `BIOLOGY_PROBLEMS_ROOT` if your
 checkout lives elsewhere.

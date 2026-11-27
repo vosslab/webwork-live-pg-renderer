@@ -46,10 +46,12 @@
       </div>
     </header>
     <main class="workspace">
-      <section class="pane" aria-labelledby="source-title">
+      <section class="pane" aria-label="Problem source">
         <header class="pane-header">
-          <h2 id="source-title">Problem source</h2>
-          <span id="filename" class="filename">MultipleChoiceRadio.pg</span>
+          <label class="example-field" for="example-select">Examples</label>
+          <select id="example-select"></select>
+          <button id="load-example" type="button">Load example</button>
+          <span id="filename" hidden></span>
           <span id="image-count" hidden></span>
         </header>
         <div id="editor" class="pane-content"></div>
@@ -57,6 +59,7 @@
       <section class="pane" aria-labelledby="preview-title">
         <header class="pane-header">
           <h2 id="preview-title">Rendered problem</h2>
+          <button id="download-result" type="button" disabled>Download last result JSON</button>
           <p id="status" role="status" data-pg-status="loading">Loading renderer...</p>
         </header>
         <div id="preview-host" class="pane-content">

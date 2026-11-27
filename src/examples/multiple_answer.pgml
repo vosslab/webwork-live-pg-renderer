@@ -1,0 +1,35 @@
+## TITLE('Identify purine bases')
+## DESCRIPTION
+## Decide which nitrogenous bases belong to the purine class.
+## ENDDESCRIPTION
+## KEYWORDS('purines','multiple answer','RadioButtons')
+## Level(1)
+## Language(en)
+
+DOCUMENT();
+
+loadMacros('PGstandard.pl', 'PGML.pl', 'parserRadioButtons.pl', 'PGcourse.pl');
+
+$yes_no = ['Yes', 'No'];
+$adenine = RadioButtons($yes_no, 'Yes');
+$guanine = RadioButtons($yes_no, 'Yes');
+$cytosine = RadioButtons($yes_no, 'No');
+$uracil = RadioButtons($yes_no, 'No');
+
+BEGIN_PGML
+For each base, select Yes if it is a purine and No otherwise.
+
+Adenine: [_]{$adenine}
+
+Guanine: [_]{$guanine}
+
+Cytosine: [_]{$cytosine}
+
+Uracil: [_]{$uracil}
+END_PGML
+
+BEGIN_PGML_SOLUTION
+Adenine and guanine are purines. Cytosine and uracil are pyrimidines.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

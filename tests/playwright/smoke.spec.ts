@@ -3,6 +3,8 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import type { RenderExport } from "../../src/protocol";
 import {
   expectedProfile,
   finishRender,
@@ -13,6 +15,17 @@ import {
 } from "./helper_editor";
 import { exerciseOrdering } from "./helper_widgets";
 
+async function downloadRenderResult(page: Page, filename: string): Promise<RenderExport> {
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Download last result JSON", exact: true }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe(filename);
+  const path = await download.path();
+  if (!path) throw new Error("The render result did not download.");
+  return JSON.parse(await readFile(path, "utf8")) as RenderExport;
+}
+
 test("opens, edits, renders, checks and downloads a local problem offline", async ({
   baseURL,
   page,
@@ -21,7 +34,7 @@ test("opens, edits, renders, checks and downloads a local problem offline", asyn
   const traffic = await openOfflineEditor(page, baseURL);
   const profile = await expectedProfile();
   await expect(page.locator("#status")).toHaveAttribute("data-pg-release", profile.release);
-  const original = await readFile(resolve(repoRoot, "MultipleChoiceRadio.pg"), "utf8");
+  const original = await readFile(resolve(repoRoot, "src/examples/multiple_choice.pgml"), "utf8");
   const filename = "local-problem.pgml";
   const choice = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Open problem" }).click();
@@ -38,16 +51,18 @@ test("opens, edits, renders, checks and downloads a local problem offline", asyn
   ).setFiles({ name: "dot.svg", mimeType: "image/svg+xml", buffer: Buffer.from(dot) });
   await expect(page.locator("#status")).toHaveText(/images added/i);
   const editor = page.getByRole("textbox", { name: "Problem source" });
-  const edited = original.replace(
-    "My favorite color is",
-    [
+  const edited = original
+    .replace("BEGIN_PGML", 'WARN_MESSAGE("Smoke diagnostic warning");\nBEGIN_PGML')
+    .replace(
       "My favorite color is",
-      "",
-      "[@ image('dot.svg', width => 8, height => 8, alt => 'Local dot') @]*",
-      "",
-      "Edited title \u03b2",
-    ].join("\n"),
-  );
+      [
+        "My favorite color is",
+        "",
+        "[@ image('dot.svg', width => 8, height => 8, alt => 'Local dot') @]*",
+        "",
+        "Edited title \u03b2",
+      ].join("\n"),
+    );
   await editor.press("ControlOrMeta+a");
   await page.keyboard.insertText(edited);
   const confirmation = page.waitForEvent("dialog").then(async (dialog) => {
@@ -87,6 +102,35 @@ test("opens, edits, renders, checks and downloads a local problem offline", asyn
   await finishRender(page, pane.getByRole("button", { name: "Submit Answers", exact: true }));
   await expect(pane.locator("#problem-score")).toHaveAttribute("data-score", "1");
 
+  const result = await downloadRenderResult(page, "local-problem.render.json");
+  expect(result.schemaVersion).toBe(1);
+  expect(result.status).toBe("ok");
+  expect(result.flags).toMatchObject({ error_flag: 0 });
+  expect(result.input).toMatchObject({ filename, action: "submit", seed: 1234 });
+  expect(result.engine).toMatchObject({ pgRelease: profile.release });
+  expect(result.renderedHTML).toEqual(expect.any(String));
+  expect(result.debug.pg_warn).toEqual(
+    expect.arrayContaining([expect.stringContaining("Smoke diagnostic warning")]),
+  );
+  expect(result.score).toBe(1);
+  const [answer] = Object.values(result.answers ?? {});
+  expect(answer).toMatchObject({ score: 1 });
+  expect(answer).not.toHaveProperty("correctAnswer");
+  expect(result.assets).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        name: "/workspace/input/dot.svg",
+        base64: Buffer.from(dot).toString("base64"),
+      }),
+    ]),
+  );
+
+  await page.getByLabel("Instructor").check();
+  await finishRender(page, renderButton(page));
+  const instructorResult = await downloadRenderResult(page, "local-problem.render.json");
+  const [instructorAnswer] = Object.values(instructorResult.answers ?? {});
+  expect(instructorAnswer).toHaveProperty("correctAnswer");
+
   const saving = page.waitForEvent("download");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   const download = await saving;
@@ -105,9 +149,49 @@ test("opens, edits, renders, checks and downloads a local problem offline", asyn
   await expect(page.locator("#status")).toHaveAttribute("data-pg-status", "error", {
     timeout: 24_000,
   });
+  await expect(page.getByRole("button", { name: "Download last result JSON" })).toBeDisabled();
   await finishRender(page, renderButton(page));
   await expect(pane.locator("#problem-body")).toContainText("Edited title \u03b2");
   expect(traffic).toEqual([]);
+});
+
+test("example picker protects edits and its MA plus MATCH problem grades as a multipart submission", async ({
+  page,
+  baseURL,
+}) => {
+  if (!baseURL) throw new Error("The Playwright configuration must provide the Pages project URL.");
+  await openOfflineEditor(page, baseURL);
+  const source = page.getByRole("textbox", { name: "Problem source" });
+  const picker = page.getByLabel("Examples");
+  const load = page.getByRole("button", { name: "Load example", exact: true });
+  const previous = page.locator('iframe[title="Problem preview"]');
+  await finishRender(page, renderButton(page));
+
+  const initialSource = await source.textContent();
+  if (initialSource === null) throw new Error("The problem source editor has no value.");
+  await source.press("ControlOrMeta+a");
+  await page.keyboard.insertText(`${initialSource}\n# unsaved sample-switch check\n`);
+  await picker.selectOption({ label: "MA + MATCH: multipart" });
+  await Promise.all([page.waitForEvent("dialog").then((dialog) => dialog.dismiss()), load.click()]);
+  await expect(source).toContainText("unsaved sample-switch check");
+
+  await Promise.all([page.waitForEvent("dialog").then((dialog) => dialog.accept()), load.click()]);
+  await expect(source).toContainText("For each item, select Yes");
+  await expect(previous).toHaveAttribute("inert", "");
+  await expect(page.getByRole("button", { name: "Download last result JSON" })).toBeDisabled();
+  await finishRender(page, renderButton(page));
+
+  const pane = preview(page);
+  const yes = pane.getByRole("radio", { name: "Yes", exact: true });
+  const no = pane.getByRole("radio", { name: "No", exact: true });
+  await yes.nth(0).check();
+  await yes.nth(1).check();
+  await no.nth(2).check();
+  await no.nth(3).check();
+  await pane.locator("select").nth(0).selectOption({ label: "nucleus" });
+  await pane.locator("select").nth(1).selectOption({ label: "ribosome" });
+  await finishRender(page, pane.getByRole("button", { name: "Submit Answers", exact: true }));
+  await expect(pane.locator("#problem-score")).toHaveAttribute("data-score", "1");
 });
 
 test("renders a generated plot and an ordering control and adapts to a narrow screen", async ({
@@ -180,6 +264,16 @@ test("renders a generated plot and an ordering control and adapts to a narrow sc
   await expect(page.locator("#filename")).toHaveText("malformed.pg");
   await expect(finishRender(page, renderButton(page))).rejects.toThrow(/PG could not render/i);
   await expect(preview(page).locator("#problem-body")).toContainText("Review the line");
+  const errorResult = await downloadRenderResult(page, "malformed.render.json");
+  expect(errorResult).toMatchObject({
+    schemaVersion: 1,
+    status: "pg_error",
+    flags: { error_flag: 1 },
+    renderedHTML: null,
+  });
+  expect(errorResult.errors).toEqual(
+    expect.arrayContaining([expect.stringMatching(/syntax error/i)]),
+  );
   await expect(page).toHaveURL(baseURL);
   expect(traffic).toEqual([]);
 });

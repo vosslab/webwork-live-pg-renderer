@@ -16,6 +16,29 @@ sub boot {
     return { pgRelease => $ENV{PG_VERSION}, perl => "$^V" };
 }
 
+sub problem_messages {
+    my ($messages) = @_;
+    return () unless defined $messages;
+    return grep { defined && length } @$messages if ref $messages eq 'ARRAY';
+    return "$messages" if !ref $messages && length $messages;
+    return ();
+}
+
+sub render_failure {
+    my ($problem) = @_;
+    my @errors = problem_messages($problem->{errors});
+    my @warnings = (
+        problem_messages($problem->{warnings}),
+        problem_messages($problem->{pgcore}{WARNING_messages}),
+    );
+    my $details = join "\n", @errors, @warnings;
+    return {
+        message  => "PG could not render the problem.\n$details\n",
+        errors   => \@errors,
+        warnings => \@warnings,
+    };
+}
+
 sub new_problem {
     my ($request) = @_;
     local $ENV{MOJO_MODE};
@@ -69,9 +92,10 @@ sub new_problem {
         useMathView            => 0,
     );
     if ($problem->{flags}{error_flag} || !length($problem->{body_text} // '')) {
-        my $details = join "\n", grep { defined && length } $problem->{errors}, $problem->{warnings};
+        my $failure = render_failure($problem);
         $problem->free;
-        die "PG could not render the problem.\n$details\n";
+        die bless $failure, 'PgPages::RenderFailure' if $ENV{PG_PAGES_BROWSER};
+        die $failure->{message};
     }
     return $problem;
 }
@@ -131,6 +155,9 @@ sub browser_request {
     my $error = $@;
     binmode STDOUT, ':raw';
     $| = 1;
+    if (!$result && ref $error eq 'PgPages::RenderFailure') {
+        $result = { error => $error->{message}, errors => $error->{errors}, warnings => $error->{warnings} };
+    }
     print 'PG_RESULT ', encode_json($result // {error => "$error"}), "\n";
 }
 

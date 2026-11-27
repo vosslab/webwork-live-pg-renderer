@@ -1,0 +1,27 @@
+## TITLE('Identify diffusion from its description')
+## DESCRIPTION
+## Enter a short term to name movement down a concentration gradient.
+## ENDDESCRIPTION
+## KEYWORDS('diffusion','fill in the blank','ArbitraryString')
+## Level(1)
+## Language(en)
+
+DOCUMENT();
+
+loadMacros('PGstandard.pl', 'MathObjects.pl', 'PGML.pl', 'contextArbitraryString.pl', 'PGcourse.pl');
+
+Context('ArbitraryString');
+$term = Compute('diffusion');
+
+BEGIN_PGML
+What process spreads a dissolved substance from high concentration to low
+concentration through random molecular motion?
+
+Enter one lowercase word: [__________]{$term}
+END_PGML
+
+BEGIN_PGML_SOLUTION
+Diffusion moves molecules from a higher concentration to a lower concentration without ATP.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

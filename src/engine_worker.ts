@@ -42,7 +42,13 @@ interface RuntimeModule {
   };
 }
 
-type Payload = EngineVersion | RenderResult | { error: string };
+interface PgFailurePayload {
+  error: string;
+  errors?: string[];
+  warnings?: string[];
+}
+
+type Payload = EngineVersion | RenderResult | PgFailurePayload;
 const scope = globalThis as unknown as {
   onmessage: (event: MessageEvent<EngineRequest>) => Promise<void>;
   postMessage(message: EngineReply): void;
@@ -76,6 +82,10 @@ function outputText(outcome: PerlResult): Payload {
     throw new Error(outcome.error?.trim() || stderr.trim() || "Perl returned no PG output.");
   }
   return JSON.parse(line.slice("PG_RESULT ".length)) as Payload;
+}
+
+function isPgFailure(result: Payload): result is Required<PgFailurePayload> {
+  return "error" in result && Array.isArray(result.errors) && Array.isArray(result.warnings);
 }
 
 async function boot(parts: RuntimeParts): Promise<Payload> {
@@ -187,6 +197,17 @@ scope.onmessage = async ({ data: request }): Promise<void> => {
   try {
     const result = await (request.kind === "start" ? boot(request.parts) : render(request.input));
     if ("error" in result) {
+      if (request.kind === "render" && isPgFailure(result)) {
+        scope.postMessage({
+          kind: "pg-error",
+          error: {
+            message: result.error,
+            errors: result.errors ?? [],
+            warnings: result.warnings ?? [],
+          },
+        });
+        return;
+      }
       scope.postMessage({
         kind: "error",
         message: result.error,

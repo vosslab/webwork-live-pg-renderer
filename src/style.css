@@ -45,7 +45,8 @@ body {
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
 }
 
@@ -120,6 +121,7 @@ button.primary:enabled:hover {
   margin-inline-start: auto;
 }
 
+.example-field,
 .seed-field,
 .setting {
   display: inline-flex;
@@ -137,14 +139,18 @@ button.primary:enabled:hover {
   margin: 0;
 }
 
+#example-select,
 #seed {
-  inline-size: 6rem;
   min-block-size: var(--control-height);
   padding-inline: 0.5rem;
   border: 1px solid #a5c3dc;
   border-radius: 0.375rem;
   background: var(--panel);
   color: var(--ink);
+}
+
+#seed {
+  inline-size: 6rem;
   font-family: var(--code-font);
 }
 
@@ -170,7 +176,7 @@ button.primary:enabled:hover {
 .pane-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 0.125rem 0.65rem;
   min-block-size: 2.75rem;
   padding: 0.55rem 0.625rem;
@@ -192,10 +198,6 @@ button.primary:enabled:hover {
   color: var(--muted);
   font-size: 0.875rem;
   overflow-wrap: anywhere;
-}
-
-.filename {
-  font-family: var(--code-font);
 }
 
 #status[data-pg-status="error"] {

@@ -245,4 +245,11 @@ export class Preview {
   resume(): void {
     this.active?.port.postMessage("resume");
   }
+
+  deactivate(): void {
+    if (!this.active) return;
+    this.active.frame.inert = true;
+    this.active.port.close();
+    this.active = undefined;
+  }
 }

@@ -1,8 +1,14 @@
-import example from "../MultipleChoiceRadio.pg";
 import { createEditor } from "./editor";
-import { EngineClient } from "./engine_client";
+import { EngineClient, PgRenderFailure } from "./engine_client";
+import { exampleProblems } from "./examples";
 import { Preview } from "./preview";
-import type { RenderInput } from "./protocol";
+import type {
+  EngineVersion,
+  PgRenderError,
+  RenderExport,
+  RenderInput,
+  RenderResult,
+} from "./protocol";
 
 type Phase = "loading" | "ready" | "rendering" | "rendered" | "error";
 type Companion = NonNullable<RenderInput["files"]>[number];
@@ -26,11 +32,14 @@ function element<T extends HTMLElement>(id: string, kind: { new (): T }): T {
 
 const open = element("open-problem", HTMLButtonElement);
 const save = element("save-problem", HTMLButtonElement);
+const downloadResult = element("download-result", HTMLButtonElement);
 const addImages = element("add-images", HTMLButtonElement);
 const problemFile = element("problem-file", HTMLInputElement);
 const imageFiles = element("image-files", HTMLInputElement);
 const fileLabel = element("filename", HTMLElement);
 const imageCount = element("image-count", HTMLElement);
+const exampleSelect = element("example-select", HTMLSelectElement);
+const loadExample = element("load-example", HTMLButtonElement);
 const seed = element("seed", HTMLInputElement);
 const newSeed = element("new-seed", HTMLButtonElement);
 const instructor = element("instructor", HTMLInputElement);
@@ -38,14 +47,21 @@ const showHints = element("show-hints", HTMLInputElement);
 const renderButton = element("render-problem", HTMLButtonElement);
 const status = element("status", HTMLElement);
 
-const editor = createEditor(element("editor", HTMLDivElement), example);
+const [startupExample] = exampleProblems;
+const editor = createEditor(element("editor", HTMLDivElement), startupExample.source);
 const engine = new EngineClient();
 let cleanSource = editor.source;
 let rendered: RenderInput | undefined;
-let filename = fileLabel.textContent || "MultipleChoiceRadio.pg";
+let filename: string = startupExample.filename;
 let files: Companion[] = [];
 let busy = false;
-let rendererReady = false;
+let engineVersion: EngineVersion | undefined;
+let lastResult: { input: RenderInput; output: RenderResult | PgRenderError } | undefined;
+
+fileLabel.textContent = filename;
+for (const { filename, label } of exampleProblems) {
+  exampleSelect.add(new Option(label, filename));
+}
 
 const preview = new Preview(element("preview-host", HTMLDivElement), (action, answers) => {
   if (rendered && !busy) void runRender({ ...rendered, action, answers });
@@ -61,7 +77,66 @@ function showStatus(message: string, phase: Phase): void {
 function updateControls(): void {
   open.disabled = busy;
   addImages.disabled = busy;
-  renderButton.disabled = busy || !rendererReady;
+  exampleSelect.disabled = busy;
+  loadExample.disabled = busy;
+  renderButton.disabled = busy || !engineVersion;
+  downloadResult.disabled = busy || !lastResult;
+}
+
+function bytesToBase64(bytes: Uint8Array): string {
+  const chunks: string[] = [];
+  for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+    chunks.push(String.fromCharCode(...bytes.subarray(offset, offset + 0x8000)));
+  }
+  return btoa(chunks.join(""));
+}
+
+function renderExport(
+  engine: EngineVersion,
+  input: RenderInput,
+  output: RenderResult | PgRenderError,
+): RenderExport {
+  const { source: _source, files: _files, ...details } = input;
+  const common = { schemaVersion: 1 as const, engine, input: details };
+  if ("message" in output) {
+    return {
+      ...common,
+      status: "pg_error",
+      flags: { error_flag: 1 },
+      debug: { pg_warn: output.warnings },
+      errors: output.errors.length ? output.errors : [output.message],
+      renderedHTML: null,
+    };
+  }
+  return {
+    ...common,
+    status: "ok",
+    flags: { error_flag: 0 },
+    debug: { pg_warn: output.warnings },
+    errors: [],
+    renderedHTML: output.bodyHtml,
+    headerHtml: output.headerHtml,
+    postHeaderHtml: output.postHeaderHtml,
+    assets: output.assets.map(({ name, mime, bytes }) => ({
+      name,
+      mime,
+      base64: bytesToBase64(bytes),
+    })),
+    answers: output.answers,
+    answerOrder: output.answerOrder,
+    score: output.score,
+    styles: output.styles,
+    scripts: output.scripts,
+  };
+}
+
+function downloadBlob(blob: Blob, name: string): void {
+  const download = document.createElement("a");
+  const url = URL.createObjectURL(blob);
+  download.href = url;
+  download.download = name;
+  download.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 async function runTask(task: () => Promise<void>): Promise<void> {
@@ -104,10 +179,13 @@ async function openSource(file: File): Promise<void> {
   filename = file.name;
   fileLabel.textContent = filename;
   files = [];
+  rendered = undefined;
+  lastResult = undefined;
+  preview.deactivate();
   showAttachments();
   showStatus(
     `Opened ${filename}. Render to update the preview.`,
-    rendererReady ? "ready" : "loading",
+    engineVersion ? "ready" : "loading",
   );
 }
 
@@ -127,11 +205,12 @@ async function attachImages(selected: File[]): Promise<void> {
   }
   files = Array.from(attachments.values());
   showAttachments();
-  showStatus("Images added. Render to update the preview.", rendererReady ? "ready" : "loading");
+  showStatus("Images added. Render to update the preview.", engineVersion ? "ready" : "loading");
 }
 
 async function runRender(input: RenderInput): Promise<void> {
   await runTask(async () => {
+    lastResult = undefined;
     const progress = {
       render: "Rendering...",
       preview: "Previewing answers...",
@@ -140,6 +219,7 @@ async function runRender(input: RenderInput): Promise<void> {
     showStatus(progress[input.action], "rendering");
     try {
       const result = await engine.render(input);
+      lastResult = { input, output: result };
       await preview.show(result, input.answers, input.action);
       rendered = input;
       const done = {
@@ -150,6 +230,7 @@ async function runRender(input: RenderInput): Promise<void> {
       showStatus(done[input.action], "rendered");
     } catch (error) {
       preview.resume();
+      if (error instanceof PgRenderFailure) lastResult = { input, output: error.pgError };
       throw error;
     }
   });
@@ -161,6 +242,10 @@ problemFile.addEventListener("change", () => {
   problemFile.value = "";
   if (selected) void runTask(() => openSource(selected));
 });
+loadExample.addEventListener("click", () => {
+  const selected = exampleProblems.find((example) => example.filename === exampleSelect.value);
+  if (selected) void runTask(() => openSource(new File([selected.source], selected.filename)));
+});
 addImages.addEventListener("click", () => imageFiles.click());
 imageFiles.addEventListener("change", () => {
   const selected = Array.from(imageFiles.files ?? []);
@@ -169,13 +254,17 @@ imageFiles.addEventListener("change", () => {
 });
 save.addEventListener("click", () => {
   const source = editor.source;
-  const download = document.createElement("a");
-  const url = URL.createObjectURL(new Blob([source], { type: "text/plain;charset=utf-8" }));
-  download.href = url;
-  download.download = filename;
-  download.click();
+  downloadBlob(new Blob([source], { type: "text/plain;charset=utf-8" }), filename);
   cleanSource = source;
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+downloadResult.addEventListener("click", () => {
+  if (!lastResult || !engineVersion) return;
+  const report = renderExport(engineVersion, lastResult.input, lastResult.output);
+  const name = lastResult.input.filename.replace(/\.pg(?:ml)?$/i, "") + ".render.json";
+  downloadBlob(
+    new Blob([JSON.stringify(report, null, 2)], { type: "application/json;charset=utf-8" }),
+    name,
+  );
 });
 newSeed.addEventListener("click", () => {
   const maximum = Number(seed.max);
@@ -199,8 +288,8 @@ renderButton.addEventListener("click", () => {
 void (async (): Promise<void> => {
   try {
     const [version] = await Promise.all([engine.ready(), preview.ready(), document.fonts.ready]);
+    engineVersion = version;
     status.dataset["pgRelease"] = version.pgRelease;
-    rendererReady = true;
     updateControls();
     showStatus(`Ready · PG ${version.pgRelease === "2.17" ? "2.17+" : version.pgRelease}`, "ready");
   } catch (error) {

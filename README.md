@@ -23,8 +23,8 @@ settings and supported macros can differ.
 
 1. Open the live editor and wait for **Ready**. No WeBWorK account is needed. You can keep
    the tab open and continue working offline after the editor loads.
-2. Leave **Seed** at `1234` and select **Render**. The bundled [MultipleChoiceRadio.pg](MultipleChoiceRadio.pg)
-   question asks for a favorite color.
+2. Leave **Seed** at `1234` and select **Render**. The bundled
+   [multiple_choice.pgml](src/examples/multiple_choice.pgml) question asks for a favorite color.
 3. Select **Blue** and click **Preview Answers** to see how the answer is interpreted. Click
    **Submit Answers** to check the score. Blue earns **100%**. Render again and submit **Red**
    to see an incorrect answer score **0%**.
@@ -40,6 +40,7 @@ submit `60` micrometers. Set the seed to `4321` and render again. The cell now m
 
 ## Test your own questions
 
+- Pick an answer type from **Examples** and select **Load example** to start from a template.
 - Open a `.pg` or `.pgml` file, or paste your source into the editor. Use **Add images** for
   local images referenced by the problem.
 - Record the seed when a variant has a problem. Keep it while fixing the wording or grading,
@@ -52,6 +53,7 @@ submit `60` micrometers. Set the seed to `4321` and render again. The cell now m
 
 - New to PGML? Start with [Edit Your First Problem in the ADAPT WeBWorK Handbook](https://chem.libretexts.org/Courses/Remixer_University/The_ADAPT_WeBWorK_Handbook/01:_Introduction/1.06:_Quickstart_-_Edit_Your_First_Problem).
 - Find more editor workflows and local setup in [docs/USAGE.md](docs/USAGE.md).
+- Export results for linting or automation. [Get a JSON result](docs/USAGE.md#get-a-json-result)
 - If a problem renders or grades unexpectedly, report the seed and what you expected in
   [GitHub Issues](https://github.com/vosslab/webwork-live-pg-renderer/issues).
 

@@ -1,0 +1,32 @@
+## TITLE('Match biological molecules to roles')
+## DESCRIPTION
+## Match DNA, RNA, and protein to distinct descriptions.
+## ENDDESCRIPTION
+## KEYWORDS('nucleic acids','proteins','matching','PopUp')
+## Level(1)
+## Language(en)
+
+DOCUMENT();
+
+loadMacros('PGstandard.pl', 'PGML.pl', 'parserPopUp.pl', 'PGcourse.pl');
+
+# Recall example. Each row gets its own answer object.
+$match_a = PopUp(['?', 'DNA', 'RNA', 'protein'], 'DNA');
+$match_b = PopUp(['?', 'DNA', 'RNA', 'protein'], 'RNA');
+$match_c = PopUp(['?', 'DNA', 'RNA', 'protein'], 'protein');
+
+BEGIN_PGML
+Match each molecule to its usual role. Use each label once.
+
+Stores hereditary information. [_]{$match_a}
+
+Carries a message from a gene to a ribosome. [_]{$match_b}
+
+Consists of one or more chains of amino acids. [_]{$match_c}
+END_PGML
+
+BEGIN_PGML_SOLUTION
+DNA stores hereditary information, RNA can carry a message, and proteins consist of amino acid chains.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

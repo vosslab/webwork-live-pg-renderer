@@ -23,7 +23,7 @@ Both profiles use the same editor, Perl/Wasm toolchain, fonts, and offline math 
 ## Corpus verification
 
 The native reference runs the selected PG revision against the 94 entries in
-[bpw-problems.txt](../bpw-problems.txt). The browser checks compare the rendered content,
+[bpw_problems.txt](../tests/fixtures/bpw_problems.txt). The browser checks compare the rendered content,
 answer fields, and grading results with networking disabled after startup. Widget tests
 exercise author interactions in the preview. See [USAGE.md](USAGE.md) to run the checks.
 

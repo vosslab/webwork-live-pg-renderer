@@ -1,0 +1,30 @@
+## TITLE('Measure a cell using a scale bar')
+## DESCRIPTION
+## Calculate a cell length in micrometers from a reference scale bar.
+## ENDDESCRIPTION
+## KEYWORDS('microscopy','scale bar','numeric')
+## Level(3)
+## Language(en)
+
+DOCUMENT();
+
+loadMacros('PGstandard.pl', 'MathObjects.pl', 'PGML.pl', 'PGcourse.pl');
+
+Context('Numeric');
+# Absolute tolerance accepts ordinary decimal rounding of this simple conversion.
+Context()->flags->set(tolType => 'absolute', tolerance => 0.01);
+$micrometers = Compute('25');
+
+BEGIN_PGML
+A scale bar represents 5 micrometers. A cell is five times as long as the scale bar.
+
+How long is the cell? Enter the numerical value only, with no unit: [__________]{$micrometers} micrometers
+
+Answers less than 0.01 micrometers from the correct value are accepted.
+END_PGML
+
+BEGIN_PGML_SOLUTION
+Five times 5 micrometers is 25 micrometers.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

@@ -2,12 +2,23 @@ import type {
   EngineReply,
   EngineRequest,
   EngineVersion,
+  PgRenderError,
   RenderInput,
   RenderResult,
   RuntimeParts,
 } from "./protocol.js";
 
 const DEADLINE = 20_000;
+
+export class PgRenderFailure extends Error {
+  readonly pgError: PgRenderError;
+
+  constructor(pgError: PgRenderError) {
+    super(pgError.message);
+    this.name = "PgRenderFailure";
+    this.pgError = pgError;
+  }
+}
 
 async function fetchAsset(path: string): Promise<Response> {
   const response = await fetch(new URL(path, import.meta.url));
@@ -47,6 +58,7 @@ export class EngineClient {
     const job = this.#queue.then(async () => {
       await this.ready();
       const reply = await this.#send({ kind: "render", input });
+      if (reply.kind === "pg-error") throw new PgRenderFailure(reply.error);
       if (reply.kind !== "rendered") throw new Error("Unexpected response from the PG worker.");
       return reply.result;
     });

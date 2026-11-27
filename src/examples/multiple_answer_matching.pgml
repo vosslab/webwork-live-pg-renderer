@@ -1,0 +1,45 @@
+## TITLE('Identify nucleotide components and match cell processes')
+## DESCRIPTION
+## Identify nucleotide components, then match two processes to their locations.
+## ENDDESCRIPTION
+## KEYWORDS('nucleotides','gene expression','multiple answer','matching')
+## Level(1)
+## Language(en)
+
+DOCUMENT();
+
+loadMacros('PGstandard.pl', 'PGML.pl', 'parserRadioButtons.pl', 'parserPopUp.pl', 'PGcourse.pl');
+
+$yes_no = ['Yes', 'No'];
+$phosphate = RadioButtons($yes_no, 'Yes');
+$sugar = RadioButtons($yes_no, 'Yes');
+$amino_acid = RadioButtons($yes_no, 'No');
+$polypeptide = RadioButtons($yes_no, 'No');
+$locations = ['?', 'nucleus', 'ribosome', 'cell membrane'];
+$transcription = PopUp($locations, 'nucleus');
+$translation = PopUp($locations, 'ribosome');
+
+BEGIN_PGML
+*Part A.* For each item, select Yes if it is a component of every nucleotide and No otherwise.
+
+A phosphate group: [_]{$phosphate}
+
+A sugar: [_]{$sugar}
+
+An amino acid: [_]{$amino_acid}
+
+A polypeptide: [_]{$polypeptide}
+
+*Part B.* In a typical animal cell, where does each process take place? One choice will be unused.
+
+Transcription of a nuclear gene: [_]{$transcription}
+
+Translation of an mRNA: [_]{$translation}
+END_PGML
+
+BEGIN_PGML_SOLUTION
+Every nucleotide contains a phosphate group, a sugar, and a nitrogenous base.
+In animal cells, nuclear genes are transcribed in the nucleus, and mRNA is translated at ribosomes.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

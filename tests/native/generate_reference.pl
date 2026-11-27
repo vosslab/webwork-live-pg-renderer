@@ -36,7 +36,7 @@ my %unavailable = $profile eq 'libretexts-adapt' ? (
     'problems/matching_sets/matching_from_web.pgml'                         => 'DropDown',
 ) : ();
 
-my @paths = split /\r?\n/, read_bytes("$Bin/../../bpw-problems.txt");
+my @paths = split /\r?\n/, read_bytes("$Bin/../fixtures/bpw_problems.txt");
 my %listed = map { $_ => 1 } @paths;
 die "Expected 94 distinct fixture paths\n" unless @paths == 94 && keys(%listed) == @paths;
 die "Unknown fixture path: $_\n" for grep { !exists $listed{$_} } @selected;

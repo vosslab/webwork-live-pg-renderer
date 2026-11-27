@@ -49,7 +49,7 @@ test("the teaching corpus matches the native PG engine after startup", async ({
   expect(reference.revision).toBe(profile.revision);
   const selection = process.env["PG_CORPUS_MATCH"];
   const filter = selection ? new RegExp(selection, "u") : undefined;
-  const manifest = (await readFile(resolve(repoRoot, "bpw-problems.txt"), "utf8"))
+  const manifest = (await readFile(resolve(repoRoot, "tests/fixtures/bpw_problems.txt"), "utf8"))
     .split(/\r?\n/u)
     .map((line) => line.trim())
     .filter((line) => line && !line.startsWith("#"));

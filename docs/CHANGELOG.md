@@ -2,6 +2,14 @@
 
 ## 2026-11-27
 
+### Additions and New Features
+
+- Add a browser JSON download and a headless agent command for rendering local PG and PGML
+  through the GitHub Pages editor. Include PG warnings and render failures in the result.
+- Bundle eight editable examples covering single choice, multiple answers, matching, ordering,
+  text blanks, numeric answers, and mixed answer types using the ADAPT handbook's PGML-first
+  structure.
+
 ### Behavior or Interface Changes
 
 - Default to the `libretexts-adapt` build profile pinned to upstream PG 2.17+ at
@@ -13,6 +21,7 @@
 
 ### Fixes and Maintenance
 
+- Keep the startup example with the other bundled sources and the corpus manifest with test fixtures.
 - Use GitHub's runner temp directory for Pages preparation and log where the Perl/Wasm build fails.
 - Read Perl license notices from the current build so a partial native cache can be reused.
 - Lead the README with the live editor, a first grading exercise, and a randomized microscopy

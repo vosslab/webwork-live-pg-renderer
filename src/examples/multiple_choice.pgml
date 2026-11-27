@@ -1,3 +1,11 @@
+## TITLE('Choose a favorite color')
+## DESCRIPTION
+## Select one answer from a list of radio buttons.
+## ENDDESCRIPTION
+## KEYWORDS('multiple choice','RadioButtons')
+## Level(1)
+## Language(en)
+
 DOCUMENT();
 
 loadMacros('PGstandard.pl', 'PGML.pl', 'parserRadioButtons.pl', 'PGcourse.pl');
@@ -14,7 +22,7 @@ My favorite color is
 END_PGML
 
 BEGIN_PGML_SOLUTION
-The correct answer to the first is [$radio1->correct_ans].
+Blue is the correct answer for this example.
 END_PGML_SOLUTION
 
 ENDDOCUMENT();

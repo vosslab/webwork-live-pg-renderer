@@ -8,12 +8,12 @@
 - [package.json](../package.json) defines the npm commands and dependencies.
 - [build_github_pages.sh](../build_github_pages.sh) assembles the prepared runtime and browser
   bundles into `dist/`.
-- [deploy-pages.yml](../deploy-pages.yml) is the root workflow seed for manual Pages activation.
-- [MultipleChoiceRadio.pg](../MultipleChoiceRadio.pg) is the editor's bundled example.
+- [deploy-pages.yml](../.github/workflows/deploy-pages.yml) builds and publishes GitHub Pages.
+- [src/examples/](../src/examples/) holds the editor's bundled examples.
 
 ## Verification and outputs
 
-- [bpw-problems.txt](../bpw-problems.txt) lists release fixtures relative to the biology-problems checkout.
+- [bpw_problems.txt](../tests/fixtures/bpw_problems.txt) lists fixtures relative to biology-problems.
 - [tests/native/](../tests/native/) captures references from native PG and prepares test inputs.
 - [tests/playwright/](../tests/playwright/) contains browser smoke checks and corpus comparisons.
 - `.cache/pg-pages/` holds prepared dependencies, generated runtime files, and acceptance reports.

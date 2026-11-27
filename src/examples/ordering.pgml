@@ -1,0 +1,32 @@
+## TITLE('Order the steps of gene expression')
+## DESCRIPTION
+## Assign a rank to each step from transcription through protein folding.
+## ENDDESCRIPTION
+## KEYWORDS('gene expression','ordering','PopUp')
+## Level(2)
+## Language(en)
+
+DOCUMENT();
+
+loadMacros('PGstandard.pl', 'PGML.pl', 'parserPopUp.pl', 'PGcourse.pl');
+
+# Apply example. Each rank is independently graded for broad PG compatibility.
+$rank_first = PopUp(['?', 'first', 'second', 'third'], 'first');
+$rank_second = PopUp(['?', 'first', 'second', 'third'], 'second');
+$rank_third = PopUp(['?', 'first', 'second', 'third'], 'third');
+
+BEGIN_PGML
+Rank the events in a simplified model of gene expression. Use each rank once.
+
+DNA is transcribed into RNA. [_]{$rank_first}
+
+RNA is translated into a polypeptide. [_]{$rank_second}
+
+The polypeptide folds into a functional protein. [_]{$rank_third}
+END_PGML
+
+BEGIN_PGML_SOLUTION
+Transcription makes RNA, translation makes a polypeptide, and folding produces the functional protein.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
