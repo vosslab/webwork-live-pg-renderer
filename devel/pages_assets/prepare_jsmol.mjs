@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -43,35 +43,64 @@ async function pinnedFile(name, url, digest) {
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
   }
-  const target = await fetch(url, { signal: AbortSignal.timeout(120_000) });
-  if (!target.ok) throw new Error(`JSmol input download failed (HTTP ${target.status}): ${url}`);
-  const bytes = Buffer.from(await target.arrayBuffer());
-  // ASVS 11.4.1: verify the versioned upstream distribution before unpacking.
-  if (checksum(bytes) !== digest) throw new Error(`JSmol input checksum mismatch: ${name}`);
-  await writeFile(file, bytes);
+  // Keep partial transfers beside the cache so publishing a verified file is atomic.
+  const temporary = await mkdtemp(join(cache, ".jsmol-download-"));
+  const pending = join(temporary, name);
+  try {
+    try {
+      // Retry when the connection stalls, even if the full archive needs several minutes.
+      execFileSync(
+        "curl",
+        [
+          "--proto",
+          "=https",
+          "--proto-redir",
+          "=https",
+          "-fsSL",
+          "--retry",
+          "2",
+          "--speed-limit",
+          "1",
+          "--speed-time",
+          "30",
+          "--output",
+          pending,
+          url,
+        ],
+        { stdio: ["ignore", "ignore", "pipe"] },
+      );
+    } catch (error) {
+      const reason = error.stderr?.toString().trim() || error.message;
+      throw new Error(`JSmol download failed for ${name} from ${url}: ${reason}`, { cause: error });
+    }
+    // ASVS 11.4.1: verify the versioned upstream distribution before unpacking.
+    if (checksum(await readFile(pending)) !== digest)
+      throw new Error(`JSmol input checksum mismatch for ${name} from ${url}`);
+    await rename(pending, file);
+  } finally {
+    await rm(temporary, { recursive: true, force: true });
+  }
   return file;
 }
 
 async function main() {
   await mkdir(cache, { recursive: true });
   const name = `Jmol-${version}-binary.tar.gz`;
-  const [archive, model, jqueryLicense] = await Promise.all([
-    pinnedFile(
-      name,
-      `https://downloads.sourceforge.net/project/jmol/${releasePath}/${name}`,
-      "2f45a5f9f8c02743273c2db9a3d67d20487b055310ea5df1aa9a65df80f0c43d",
-    ),
-    pinnedFile(
-      "2LYZ.pdb",
-      "https://files.rcsb.org/download/2LYZ.pdb",
-      "722b8b6fb7d465ee577ad5af676f94c5a857360f1bee50559ce9c67af6399965",
-    ),
-    pinnedFile(
-      "jquery-3.7.1-LICENSE.txt",
-      "https://raw.githubusercontent.com/jquery/jquery/3.7.1/LICENSE.txt",
-      "d4db9ebe6f29f5168eac45ad713f055623ac5d0dcd5ba92da23d650ae012020d",
-    ),
-  ]);
+  const archive = await pinnedFile(
+    name,
+    `https://downloads.sourceforge.net/project/jmol/${releasePath}/${name}`,
+    "2f45a5f9f8c02743273c2db9a3d67d20487b055310ea5df1aa9a65df80f0c43d",
+  );
+  const model = await pinnedFile(
+    "2LYZ.pdb",
+    "https://files.rcsb.org/download/2LYZ.pdb",
+    "722b8b6fb7d465ee577ad5af676f94c5a857360f1bee50559ce9c67af6399965",
+  );
+  const jqueryLicense = await pinnedFile(
+    "jquery-3.7.1-LICENSE.txt",
+    "https://raw.githubusercontent.com/jquery/jquery/3.7.1/LICENSE.txt",
+    "d4db9ebe6f29f5168eac45ad713f055623ac5d0dcd5ba92da23d650ae012020d",
+  );
 
   const temporary = await mkdtemp(join(tmpdir(), "pg-pages-jsmol-"));
   try {

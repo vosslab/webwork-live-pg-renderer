@@ -28,6 +28,8 @@
 
 ### Fixes and Maintenance
 
+- Remove the total JSmol download deadline, retry stalled transfers, and name the
+  file and source URL when a download fails.
 - Decode the PG runtime archive directly into byte arrays when the browser supports it,
   reducing cold startup time. Keep an `atob` fallback for older browsers.
 - Fetch the pinned zlib archive from its official GitHub release and report download and
